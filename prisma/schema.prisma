@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CampaignType {
+  EMAIL
+  SMS
+  WHATSAPP
+  WEB_PUSH
+}
+
+model Campaign {
+  id                String       @id @default(uuid())
+  campaignType      CampaignType
+  name              String
+  fromEmail         String
+  fromCompanyName   String
+  sendTo            String
+  unengaged         Boolean      @default(false)
+  subjectLine       String
+  previewText       String
+  bodyHtml          String
+  bodyText          String?
+  Personalization   Boolean      @default(false)
+  PersonalizeSendTo String?
+  replayTo          Boolean      @default(false)
+  replayToAddress   String?
+  analyticsTracking Boolean      @default(false)
+  customizeUTM      String?
+  activateUTMID     Boolean      @default(false)
+  ignoreList        Boolean      @default(false)
+  addAttachment     Boolean      @default(false)
+  addAttachmentType Bytes
+  tag               Boolean      @default(false)
+  tagName           String?
+  setExpirationDate Boolean      @default(false)
+  expirationDate    String?
+}
+
+model List {
+  id        String     @id @default(uuid())
+  name      String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  users     ListUser[]
+}
+
+model ListUser {
+  id              String   @id @default(uuid())
+  CONTACT_ID      Int      @unique
+  EMAIL           String   @unique
+  FIRSTNAME       String
+  LASTNAME        String
+  SMS             Int
+  LANDLINE_NUMBER Int
+  WHATSAPP        Int
+  INTERESTS       String[]
+  list            List     @relation(fields: [userId], references: [id])
+  userId          String
+}
+
+model Segment {
+  id        String        @id @default(uuid())
+  name      String
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  users     SegmentUser[]
+}
+
+model SegmentUser {
+  id              String   @id @default(uuid())
+  CONTACT_ID      Int      @unique
+  EMAIL           String   @unique
+  FIRSTNAME       String
+  LASTNAME        String
+  SMS             Int
+  LANDLINE_NUMBER Int
+  WHATSAPP        Int
+  INTERESTS       String[]
+  segment         Segment  @relation(fields: [userId], references: [id])
+  userId          String
+}
